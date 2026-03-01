@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>REVN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="REVN.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d0d12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="REVN">
+</head>
+<body>
+
+<div id="wbg"></div>
+
+<!-- SPLASH -->
+<div id="splash" style="display:flex;position:fixed;inset:0;z-index:2000;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s">
+  <div style="font-family:'Syne',sans-serif;font-size:64px;font-weight:800;letter-spacing:-3px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:pulse 1.2s infinite">REVN</div>
+  <div style="font-size:13px;color:var(--txt3);margin-top:10px">Cargando...</div>
+  <div style="margin-top:24px;width:48px;height:3px;background:var(--s2);border-radius:2px;overflow:hidden">
+    <div style="height:100%;background:var(--acc);border-radius:2px;animation:loadbar 1.5s ease-in-out infinite"></div>
+  </div>
+</div>
+
+<!-- PANTALLA DE LOGIN -->
+<div id="login-screen" style="display:flex;position:fixed;inset:0;z-index:1000;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;padding:24px;overflow-y:auto">
+  <div style="width:100%;max-width:340px">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-family:Syne,sans-serif;font-size:48px;font-weight:800;letter-spacing:-2px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">REVN</div>
+      <div style="font-size:13px;color:var(--txt3);margin-top:4px">Tu app personal de productividad</div>
+    </div>
+    <div style="display:flex;background:var(--s2);border-radius:12px;padding:4px;margin-bottom:20px;gap:4px">
+      <button id="tab-login-btn" onclick="showLoginTab('login')" style="flex:1;padding:9px;border:none;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;background:var(--s1);color:var(--txt)">Entrar</button>
+      <button id="tab-reg-btn" onclick="showLoginTab('reg')" style="flex:1;padding:9px;border:none;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;background:transparent;color:var(--txt3)">Registrarse</button>
+    </div>
+    <div id="login-tab">
+      <div class="fg"><span class="lbl">Email</span><input type="email" id="login-email" placeholder="tu@email.com" autocomplete="email"></div>
+      <div class="fg"><span class="lbl">Contrasena</span><input type="password" id="login-pass" placeholder="min 6 caracteres" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button id="login-btn" class="btn btn-main btn-full" style="margin-top:4px" onclick="doLogin()">Entrar</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--txt3)">Sin cuenta? <span onclick="showLoginTab('reg')" style="color:var(--acc);cursor:pointer;font-weight:700">Registrate</span></div>
+    </div>
+    <div id="reg-tab" style="display:none">
+      <div class="fg"><span class="lbl">Tu nombre</span><input type="text" id="reg-name" placeholder="Como quieres llamarte"></div>
+      <div class="fg"><span class="lbl">Email</span><input type="email" id="reg-email" placeholder="tu@email.com"></div>
+      <div class="fg"><span class="lbl">Contrasena</span><input type="password" id="reg-pass" placeholder="Minimo 6 caracteres"></div>
+      <div class="fg"><span class="lbl">Repetir</span><input type="password" id="reg-pass2" placeholder="Repite la contrasena" onkeydown="if(event.key==='Enter')doRegister()"></div>
+      <button class="btn btn-main btn-full" style="margin-top:4px" onclick="doRegister()">Crear cuenta</button>
+      <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--txt3)">Ya tienes cuenta? <span onclick="showLoginTab('login')" style="color:var(--acc);cursor:pointer;font-weight:700">Entrar</span></div>
+    </div>
+    <div style="text-align:center;margin-top:22px;font-size:11px;color:var(--txt3)">Tus datos se sincronizan en todos tus dispositivos</div>
+  </div>
+</div>
+<div id="sb-overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">REVN</div>
+    <div class="sb-sub">Tu app personal</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-item active" data-page="home"     onclick="navTo('home');closeSidebar()">    <span class="nav-ic">🏠</span>Inicio</div>
+    <div class="nav-item"        data-page="workouts" onclick="navTo('workouts');closeSidebar()"><span class="nav-ic">🏋️</span>Entrenamientos</div>
+    <div class="nav-item"        data-page="schedule" onclick="navTo('schedule');closeSidebar()"><span class="nav-ic">🕐</span>Horario</div>
+    <div class="nav-item"        data-page="grades"   onclick="navTo('grades');closeSidebar()">  <span class="nav-ic">📚</span>Notas asig.</div>
+    <div class="nav-item"        data-page="calendar" onclick="navTo('calendar');closeSidebar()"><span class="nav-ic">📅</span>Calendario</div>
+    <div class="nav-item"        data-page="notes"    onclick="navTo('notes');closeSidebar()">   <span class="nav-ic">📝</span>Notas</div>
+    <div class="nav-item"        data-page="profile"  onclick="navTo('profile');closeSidebar()"> <span class="nav-ic">👤</span>Perfil</div>
+    <div class="nav-item"        data-page="outfit"   onclick="navTo('outfit');closeSidebar()">  <span class="nav-ic">👔</span>Outfit del día</div>
+    <div class="nav-item"        data-page="weight"    onclick="navTo('weight');closeSidebar()">  <span class="nav-ic">⚖️</span>Peso</div>
+    <div class="nav-item"        data-page="tasks"     onclick="navTo('tasks');closeSidebar()">   <span class="nav-ic">📋</span>Tareas <span id="tasks-badge" style="display:none;background:var(--acc);color:#0d0d12;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:800;margin-left:auto">0</span></div>
+    <div class="nav-item"        data-page="habits"    onclick="navTo('habits');closeSidebar()">   <span class="nav-ic">✅</span>Hábitos</div>
+    <div class="nav-item"        data-page="capsules"  onclick="navTo('capsules');closeSidebar()"><span class="nav-ic">🔒</span>Cápsulas</div>
+    <div class="nav-item"        data-page="focus"     onclick="navTo('focus');closeSidebar()">   <span class="nav-ic">🧠</span>Enfoque</div>
+    <div class="nav-item"        data-page="budget"   onclick="navTo('budget');closeSidebar()">   <span class="nav-ic">💰</span>Presupuesto</div>
+    <div class="nav-item"        data-page="stats"    onclick="navTo('stats');closeSidebar()">    <span class="nav-ic">📊</span>Estadísticas</div>
+    <div class="sb-divider"></div>
+    <div class="nav-item"        data-page="settings" onclick="navTo('settings');closeSidebar()"><span class="nav-ic">⚙️</span>Ajustes</div>
+    <div class="nav-item" onclick="exportData();closeSidebar()">                                 <span class="nav-ic">💾</span>Exportar datos</div>
+    <div class="nav-item" onclick="document.getElementById('import-file').click();closeSidebar()"><span class="nav-ic">📂</span>Importar datos</div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user" onclick="navTo('profile');closeSidebar()">
+      <div class="user-av" id="sb-user-av">R</div>
+      <div>
+        <div class="user-name" id="sb-user-name">Usuario</div>
+        <div class="user-sub"  id="sb-user-sub">–</div>
+        <div style="display:flex;align-items:center;gap:5px;margin-top:5px">
+          <span style="font-size:10px;color:var(--acc);font-weight:700" id="sb-xp-level">Nv.1</span>
+          <div style="flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden">
+            <div id="sb-xp-bar" style="height:100%;background:var(--acc);border-radius:2px;transition:width .3s;width:0%"></div>
+          </div>
+          <span style="font-size:10px;color:var(--txt3)" id="sb-xp-val">0 XP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="tb-left">
+    <button class="ham-btn" onclick="openSidebar()"><span></span><span></span><span></span></button>
+    <div class="page-title" id="page-title">Inicio</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div id="sync-dot" title="Conectando..." style="width:8px;height:8px;border-radius:50%;background:#fbbf24;flex-shrink:0;transition:background .3s"></div>
+  </div>
+  <button class="weather-pill" onclick="navTo('settings')">
+    <span id="tb-wico">☀️</span><span id="tb-wtemp">--</span>
+  </button>
+</div>
+
+<!-- PÁGINAS -->
+<div id="app">
+
+  <!-- HOME -->
+  <div id="page-home" class="page active">
+    <div class="home-hero">
+      <div class="home-day" id="home-day">LUNES · 12:00</div>
+      <div class="home-hi">Hola, <span id="home-user"></span> 👋</div>
+    </div>
+
+    <div class="w-card">
+      <div class="wc-ico" id="wc-ico">☀️</div>
+      <div style="flex:1">
+        <div class="wc-temp" id="wc-temp">--</div>
+        <div class="wc-desc" id="wc-desc">Cargando clima...</div>
+      </div>
+      <div class="wc-city" id="wc-city"></div>
+    </div>
+
+    <div style="padding:10px 14px 8px">
+      <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Resumen</div>
+    </div>
+    <div class="stats-g">
+      <div class="stat-c"><div class="stat-n" id="stat-routines">0</div><div class="stat-l">Rutinas</div></div>
+      <div class="stat-c"><div class="stat-n" id="stat-habits">0/0</div><div class="stat-l">Hábitos hoy</div></div>
+      <div class="stat-c"><div class="stat-n" id="stat-events">0</div><div class="stat-l">Eventos hoy</div></div>
+      <div class="stat-c">
+        <div class="stat-n" id="stat-streak" style="display:flex;align-items:center;gap:4px">0 <span style="font-size:20px">🔥</span></div>
+        <div class="stat-l">Racha días</div>
+      </div>
+    </div>
+
+    <!-- Contador próximo evento -->
+    <div style="padding:0 14px;margin-bottom:10px">
+      <div id="home-global-avg" style="display:none"></div>
+      <div id="home-countdown"></div>
+    </div>
+
+    <!-- Frase personalizable -->
+    <div style="padding:0 14px;margin-bottom:10px" onclick="openModal('modal-frase')" id="home-frase-wrap">
+      <div class="frase-card">
+        <div id="home-frase" style="font-size:14px;font-style:italic;color:var(--txt2);line-height:1.5">Toca para añadir tu frase...</div>
+        <div style="font-size:10px;color:var(--txt3);margin-top:5px">✏️ Editar frase</div>
+      </div>
+    </div>
+
+    <!-- Horario hoy -->
+    <div id="home-schedule-today" style="padding:0 14px;margin-bottom:6px"></div>
+    <!-- Próximo evento + recap -->
+    <div id="home-next" style="padding:0 14px;margin-bottom:6px"></div>
+
+    <div style="padding:8px 14px 8px">
+      <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Accesos rápidos</div>
+    </div>
+    <div class="quick-g" style="margin-bottom:16px">
+      <div class="qb" onclick="navTo('workouts')"><span class="qi">🏋️</span>Entreno</div>
+      <div class="qb" onclick="navTo('weight')"><span class="qi">⚖️</span>Peso</div>
+      <div class="qb" onclick="navTo('schedule')"><span class="qi">🕐</span>Horario</div>
+      <div class="qb" onclick="navTo('grades')"  ><span class="qi">📚</span>Notas</div>
+      <div class="qb" onclick="navTo('notes')"   ><span class="qi">📝</span>Notas</div>
+    </div>
+  </div>
+
+  <!-- ENTRENAMIENTOS -->
+  <div id="page-workouts" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div><div class="stitle">Entrenamientos</div><div class="ssub">Tus rutinas</div></div>
+        <button class="btn btn-main btn-sm" onclick="openModal('modal-new-routine')">+ Rutina</button>
+      </div>
+      <div id="routines-list"></div>
+    </div>
+  </div>
+
+  <!-- HORARIO -->
+  <div id="page-schedule" class="page">
+    <div class="p" style="padding-top:4px;padding-bottom:0">
+      <div class="section-bar">
+        <div><div class="stitle">Horario</div><div class="ssub">Vista semanal · toca un bloque para editarlo</div></div>
+        <button class="btn btn-main btn-sm" onclick="openAddBlock()">+ Bloque</button>
+      </div>
+    </div>
+    <div class="week-row" id="week-row"></div>
+    <div class="tl" id="timeline"></div>
+  </div>
+
+  <!-- NOTAS ASIGNATURA -->
+  <div id="page-grades" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div><div class="stitle">Notas</div><div class="ssub">Por asignatura · con gráfica</div></div>
+        <button class="btn btn-main btn-sm" onclick="openModal('modal-subject')">+ Asignatura</button>
+      </div>
+      <div id="subjects-list"></div>
+    </div>
+  </div>
+
+  <!-- CALENDARIO -->
+  <div id="page-calendar" class="page">
+    <div style="padding-top:4px">
+      <div class="cal-nav">
+        <button class="icon-btn" style="font-size:22px" onclick="calPrev()">‹</button>
+        <div class="cal-m" id="cal-month"></div>
+        <button class="icon-btn" style="font-size:22px" onclick="calNext()">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px">
+        <div style="font-size:12px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px" id="ev-date-lbl">Eventos</div>
+        <button class="btn btn-main btn-sm" onclick="openAddEvent()">+ Evento</button>
+      </div>
+      <div class="ev-list-wrap" id="ev-list"></div>
+    </div>
+  </div>
+
+  <!-- NOTAS (por días) -->
+  <div id="page-notes" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div class="stitle">Notas</div>
+        <button class="btn btn-main btn-sm" onclick="openNewNote()">+ Nota</button>
+      </div>
+      <div style="padding-bottom:11px">
+        <input type="text" id="note-search" placeholder="🔍 Buscar nota..." oninput="renderNotes()">
+      </div>
+    </div>
+    <div id="notes-grid"></div>
+  </div>
+
+  <!-- PERFIL -->
+  <div id="page-profile" class="page">
+    <div class="prof-hero">
+      <div class="prof-av" id="prof-av">R</div>
+      <div class="prof-nm" id="prof-name">Usuario</div>
+      <div class="prof-mt" id="prof-meta">Sin datos</div>
+    </div>
+    <div style="padding:0 14px 8px;font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Perfiles</div>
+    <div class="ustrip" id="ustrip"></div>
+    <div class="p">
+      <div class="imc-box">
+        <div class="imc-val" id="imc-val">--</div>
+        <div class="imc-lbl">Índice de Masa Corporal</div>
+        <div class="imc-cat" id="imc-cat">Introduce tus datos</div>
+      </div>
+      <div class="card">
+        <div class="card-t">Mis datos</div>
+        <div class="fg"><span class="lbl">Nombre</span><input type="text" id="pf-name" placeholder="Tu nombre"></div>
+        <div class="g2">
+          <div class="fg"><span class="lbl">Edad</span><input type="number" id="pf-age" placeholder="Años"></div>
+          <div class="fg"><span class="lbl">Sexo</span><select id="pf-sex"><option value="">—</option><option>Hombre</option><option>Mujer</option></select></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><span class="lbl">Peso (kg)</span><input type="number" id="pf-weight" placeholder="70" oninput="updateIMC()"></div>
+          <div class="fg"><span class="lbl">Altura (cm)</span><input type="number" id="pf-height" placeholder="175" oninput="updateIMC()"></div>
+        </div>
+        <button class="btn btn-main btn-full" onclick="saveProfile()">Guardar perfil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OUTFIT -->
+  <div id="page-outfit" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div><div class="stitle">Outfit del día</div><div class="ssub">Foto guardada en el calendario</div></div>
+        <button class="btn btn-main btn-sm" onclick="openAddOutfit()">+ Foto</button>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">HOY</div>
+        <div id="today-outfit"></div>
+      </div>
+      <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">HISTORIAL</div>
+      <div class="outfit-grid" id="outfits-list"></div>
+    </div>
+  </div>
+
+  <!-- AJUSTES -->
+  <div id="page-settings" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="stitle" style="margin-bottom:14px">Ajustes</div>
+
+      <div class="card">
+        <div class="card-t">Apariencia</div>
+        <div style="margin-bottom:12px">
+          <div class="lbl" style="margin-bottom:8px">Tema de color</div>
+          <div class="theme-g">
+            <div class="th-opt active" data-theme=""        onclick="setTheme(this,'')">       <div class="th-swatch" style="background:linear-gradient(135deg,#6ee7b7,#818cf8)"></div><div class="th-nm">Auto</div></div>
+            <div class="th-opt"        data-theme="t-verde"  onclick="setTheme(this,'t-verde')"> <div class="th-swatch" style="background:linear-gradient(135deg,#4ade80,#22d3ee)"></div> <div class="th-nm">Verde</div></div>
+            <div class="th-opt"        data-theme="t-rosa"   onclick="setTheme(this,'t-rosa')">  <div class="th-swatch" style="background:linear-gradient(135deg,#f9a8d4,#fb7185)"></div> <div class="th-nm">Rosa</div></div>
+            <div class="th-opt"        data-theme="t-morado" onclick="setTheme(this,'t-morado')"><div class="th-swatch" style="background:linear-gradient(135deg,#a78bfa,#c084fc)"></div> <div class="th-nm">Morado</div></div>
+            <div class="th-opt"        data-theme="t-rojo"   onclick="setTheme(this,'t-rojo')">  <div class="th-swatch" style="background:linear-gradient(135deg,#fca5a5,#fb923c)"></div> <div class="th-nm">Rojo</div></div>
+            <div class="th-opt"        data-theme="t-azul"   onclick="setTheme(this,'t-azul')">  <div class="th-swatch" style="background:linear-gradient(135deg,#7dd3fc,#818cf8)"></div>  <div class="th-nm">Azul</div></div>
+          </div>
+        </div>
+        <div class="lbl" style="margin-bottom:8px">Brillo</div>
+        <button id="light-toggle" class="btn btn-soft btn-full" onclick="toggleLight()">🌙 Modo oscuro</button>
+      </div>
+
+      <div class="card">
+        <div class="card-t">Clima</div>
+        <div class="fg">
+          <span class="lbl">Modo clima</span>
+          <select id="weather-mode" onchange="changeWeatherMode()">
+            <option value="auto">🌍 Automático (ubicación real)</option>
+            <option value="sun">☀️ Soleado</option>
+            <option value="clouds">⛅ Nublado</option>
+            <option value="rain">🌧️ Lluvia</option>
+            <option value="storm">⛈️ Tormenta</option>
+            <option value="night">🌙 Noche</option>
+          </select>
+        </div>
+        <div class="fg">
+          <span class="lbl">API Key de OpenWeather (opcional)</span>
+          <input type="text" id="owapi" placeholder="Pega tu API key aquí..." oninput="saveOwApi()">
+          <div style="font-size:11px;color:var(--txt3);margin-top:5px">Sin key → temperatura real vía Open-Meteo (gratis)</div>
+        </div>
+        <button class="btn btn-main btn-sm" onclick="getWeather()">🔄 Actualizar clima</button>
+      </div>
+
+      <div class="card">
+        <div class="card-t">Notificaciones</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div>
+            <div style="font-size:14px;font-weight:600">Alertas de eventos</div>
+            <div style="font-size:12px;color:var(--txt3)">Aviso 15 min antes</div>
+          </div>
+          <div id="notif-status" style="font-size:12px;color:var(--txt3)">Sin activar</div>
+        </div>
+        <button class="btn btn-main btn-sm" onclick="requestNotifications()">🔔 Activar notificaciones</button>
+      </div>
+
+      <div class="card">
+        <div class="card-t">Datos y backup</div>
+        <div style="font-size:13px;color:var(--txt3);margin-bottom:12px">Exporta tus datos o restáuralos desde un backup anterior</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-soft btn-sm" onclick="exportData()">📦 Exportar backup</button>
+          <label class="btn btn-soft btn-sm" style="cursor:pointer">
+            📂 Importar backup
+            <input type="file" accept=".json" style="display:none" onchange="importData(this)">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">Cuenta</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#0d0d12" id="google-user-av">U</div>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:700" id="google-user-name">—</div>
+            <div style="font-size:12px;color:var(--txt3)" id="google-user-email">—</div>
+          </div>
+          <div id="sync-dot-settings" style="width:10px;height:10px;border-radius:50%;background:#fbbf24;flex-shrink:0"></div>
+        </div>
+        <div style="font-size:12px;color:var(--txt3);margin-bottom:10px">☁️ Datos sincronizados automáticamente en todos tus dispositivos</div>
+        <button class="btn btn-red btn-sm" onclick="authSignOut()">Cerrar sesión</button>
+      </div>
+
+      <div class="card">
+        <div class="card-t">Frase motivacional</div>
+        <div class="fg"><span class="lbl">Tu frase personal</span><textarea id="frase-setting-input" placeholder="Escribe aquí tu frase..." style="min-height:60px" oninput="DB.set('frase',this.value);renderHomeExtras()"></textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">Copia de seguridad</div>
+        <div class="btn-row">
+          <button class="btn btn-soft" onclick="exportData()">💾 Exportar JSON</button>
+          <button class="btn btn-soft" onclick="document.getElementById('import-file').click()">📂 Importar JSON</button>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-red btn-sm" onclick="clearData()">🗑️ Borrar todos los datos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HÁBITOS -->
+  <div id="page-habits" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div><div class="stitle">Hábitos</div><div class="ssub">Racha diaria por hábito</div></div>
+        <button class="btn btn-main btn-sm" onclick="openModal('modal-habit')">+ Hábito</button>
+      </div>
+      <div id="habits-list"></div>
+      <div style="margin-top:16px">
+        <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Estadísticas por hábito</div>
+        <div id="habit-stats-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESUPUESTO -->
+  <div id="page-budget" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div><div class="stitle">Presupuesto</div><div id="budget-month-lbl" class="ssub">Este mes</div></div>
+        <button class="btn btn-main btn-sm" onclick="openAddExpense()">+ Gasto</button>
+      </div>
+
+      <!-- Resumen -->
+      <!-- Gráfica 6 meses -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-t">Últimos 6 meses</div>
+        <canvas id="budget-chart" style="width:100%;display:block;margin-top:8px"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-t">Resumen del mes</div>
+        <div style="text-align:center;margin-bottom:14px">
+          <div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Saldo</div>
+          <div id="budget-balance" style="font-family:'Syne',sans-serif;font-size:38px;font-weight:800">0.00€</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <div style="background:rgba(110,231,183,.07);border-radius:var(--r);padding:10px;text-align:center">
+            <div style="font-size:11px;color:var(--txt3);margin-bottom:3px">INGRESOS</div>
+            <div id="budget-income-val" style="font-weight:800;font-size:16px;color:var(--acc)">0.00€</div>
+          </div>
+          <div style="background:rgba(252,165,165,.07);border-radius:var(--r);padding:10px;text-align:center">
+            <div style="font-size:11px;color:var(--txt3);margin-bottom:3px">GASTOS</div>
+            <div id="budget-exp-val" style="font-weight:800;font-size:16px;color:#fca5a5">0.00€</div>
+          </div>
+        </div>
+        <div style="background:var(--s2);border-radius:6px;height:8px;overflow:hidden;margin-bottom:12px">
+          <div id="budget-bar-fill" style="height:100%;width:0%;border-radius:6px;transition:width .4s,background .3s"></div>
+        </div>
+        <div class="fg">
+          <span class="lbl">Ingresos del mes</span>
+          <div style="display:flex;gap:8px">
+            <input type="number" id="budget-income-in" placeholder="Ej: 1200" style="flex:1">
+            <button class="btn btn-main btn-sm" onclick="saveIncome()">Guardar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Por categoría -->
+      <div class="card">
+        <div class="card-t">Por categoría</div>
+        <div id="budget-cats"></div>
+      </div>
+
+      <!-- Lista gastos -->
+      <div class="card">
+        <div class="card-t">Movimientos</div>
+        <div id="budget-exp-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADÍSTICAS + HEATMAP -->
+  <div id="page-stats" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="stitle" style="margin-bottom:14px">Estadísticas</div>
+
+      <!-- Heatmap 365 días -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-t">Mapa de actividad anual</div>
+        <div style="display:flex;gap:8px;margin-bottom:6px">
+          <div style="display:flex;flex-direction:column;justify-content:space-around;padding:2px 0">
+            <div style="font-size:9px;color:var(--txt3)">Lun</div>
+            <div style="font-size:9px;color:var(--txt3)">Mié</div>
+            <div style="font-size:9px;color:var(--txt3)">Vie</div>
+            <div style="font-size:9px;color:var(--txt3)">Dom</div>
+          </div>
+          <div style="overflow-x:auto;flex:1">
+            <div id="heatmap-months" style="display:flex;gap:2px;margin-bottom:4px;padding-left:0"></div>
+            <div id="heatmap-grid"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+          <span style="font-size:11px;color:var(--txt3)">Menos</span>
+          <div style="width:12px;height:12px;border-radius:2px;background:var(--s2)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(110,231,183,.25)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(110,231,183,.5)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(110,231,183,.75)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:var(--acc)"></div>
+          <span style="font-size:11px;color:var(--txt3)">Más</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
+          <div class="recap-stat"><div class="rs-n" id="hm-active">0</div><div class="rs-l">Días activos</div></div>
+          <div class="recap-stat"><div class="rs-n" id="hm-streak">0🔥</div><div class="rs-l">Racha</div></div>
+          <div class="recap-stat"><div class="rs-n" id="hm-total">0</div><div class="rs-l">Actividades</div></div>
+        </div>
+      </div>
+
+      <div id="stats-content"></div>
+    </div>
+  </div>
+
+  <!-- PESO CORPORAL -->
+  <div id="page-weight" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div><div class="stitle">Peso corporal</div><div class="ssub">Seguimiento y evolución</div></div>
+        <button class="btn btn-main btn-sm" onclick="openModal('modal-weight')">+ Peso</button>
+      </div>
+
+      <!-- Stats actuales -->
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">Peso actual</div>
+            <div style="font-family:Syne,sans-serif;font-size:36px;font-weight:800;line-height:1.1" id="weight-current">-- kg</div>
+            <div style="font-size:12px;color:var(--txt3);margin-top:4px" id="weight-diff"></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--txt3)" id="weight-entries-ct"></div>
+            <div style="font-size:12px;color:var(--acc);margin-top:6px" id="weight-goal-display"></div>
+          </div>
+        </div>
+        <!-- Gráfica -->
+        <canvas id="weight-chart" style="width:100%;display:block;margin-top:14px"></canvas>
+      </div>
+
+      <!-- Objetivo -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-t">Objetivo de peso</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="number" id="weight-goal-in" step="0.1" placeholder="Ej: 70" style="flex:1">
+          <button class="btn btn-main btn-sm" onclick="saveWeightGoal()">Guardar</button>
+        </div>
+      </div>
+
+      <!-- Historial -->
+      <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Historial</div>
+      <div id="weight-entries"></div>
+    </div>
+  </div>
+
+  <!-- ENTRENAMIENTO ACTIVO -->
+  <div id="page-active-workout" class="page">
+    <div class="p" style="padding-top:4px">
+      <!-- Header con cronómetro -->
+      <div style="text-align:center;padding:20px 0 24px">
+        <div style="font-size:13px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px" id="aw-name">Entrenamiento</div>
+        <div id="aw-timer" style="font-family:'Syne',sans-serif;font-size:52px;font-weight:800;letter-spacing:-2px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">00:00</div>
+        <div style="font-size:12px;color:var(--txt3);margin-top:6px">Cronómetro del entrenamiento</div>
+      </div>
+
+      <!-- Ejercicios -->
+      <div id="aw-exercises" style="margin-bottom:16px"></div>
+
+      <!-- Botones finalizar -->
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-main" style="flex:1" onclick="finishWorkout()">✅ Finalizar y guardar</button>
+        <button class="btn btn-red btn-sm" onclick="cancelWorkout()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAREAS -->
+  <div id="page-tasks" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div>
+          <div class="stitle">Tareas</div>
+          <div style="display:flex;gap:4px;align-items:center;margin-top:3px">
+            <span style="font-size:13px;color:var(--txt3)" id="tasks-pending-ct">0</span>
+            <span style="font-size:12px;color:var(--txt3)">pendientes ·</span>
+            <span style="font-size:13px;color:var(--acc)" id="tasks-done-ct">0</span>
+            <span style="font-size:12px;color:var(--txt3)">hechas</span>
+          </div>
+        </div>
+        <button class="btn btn-main btn-sm" onclick="openModal('modal-task')">+ Tarea</button>
+      </div>
+      <!-- Filtros -->
+      <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px">
+        <button class="task-filter-btn active" data-f="all"     onclick="setTaskFilter('all')">Todas</button>
+        <button class="task-filter-btn"         data-f="pending" onclick="setTaskFilter('pending')">Pendientes</button>
+        <button class="task-filter-btn"         data-f="today"   onclick="setTaskFilter('today')">Hoy</button>
+        <button class="task-filter-btn"         data-f="high"    onclick="setTaskFilter('high')">🔴 Urgente</button>
+        <button class="task-filter-btn"         data-f="done"    onclick="setTaskFilter('done')">Hechas</button>
+      </div>
+      <div id="tasks-list"></div>
+      <button class="btn btn-soft btn-sm" style="margin-top:10px;width:100%" onclick="clearDoneTasks()">🗑️ Limpiar completadas</button>
+    </div>
+  </div>
+
+  <!-- CÁPSULAS DEL TIEMPO -->
+  <div id="page-capsules" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="section-bar">
+        <div><div class="stitle">Cápsulas del tiempo</div><div class="ssub">Mensajes bloqueados hasta el futuro</div></div>
+        <button class="btn btn-main btn-sm" onclick="openModal('modal-capsule')">+ Cápsula</button>
+      </div>
+      <div id="capsules-list"></div>
+    </div>
+  </div>
+
+  <!-- MODO ENFOQUE -->
+  <div id="page-focus" class="page">
+    <div class="p" style="padding-top:4px">
+      <div class="stitle" style="margin-bottom:4px">Modo Enfoque</div>
+      <div class="ssub" style="margin-bottom:16px">Cronómetro + puntos de experiencia</div>
+
+      <!-- XP Card -->
+      <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div id="focus-level" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800">Nivel 1</div>
+          <div id="focus-xp-val" style="font-size:13px;color:var(--acc);font-weight:700">0 XP</div>
+        </div>
+        <div style="height:8px;background:var(--s2);border-radius:4px;overflow:hidden">
+          <div id="focus-xp-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width .4s"></div>
+        </div>
+        <div style="font-size:11px;color:var(--txt3);margin-top:5px">Cada 100 XP = nuevo nivel · 2 XP por minuto de enfoque</div>
+      </div>
+
+      <!-- Cronómetro -->
+      <div class="card" style="text-align:center">
+        <div id="focus-status" style="font-size:12px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Listo para enfocarte</div>
+        <div id="focus-timer" style="font-family:'Syne',sans-serif;font-size:56px;font-weight:800;letter-spacing:-2px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:20px">00:00:00</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button id="focus-btn" class="btn btn-main" onclick="toggleFocus()" style="min-width:140px">▶ Iniciar</button>
+          <button class="btn btn-soft" onclick="endFocus()">✅ Finalizar y ganar XP</button>
+          <button class="btn btn-soft btn-sm" onclick="resetFocus()">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Historial sesiones -->
+      <div style="margin-top:14px">
+        <div style="font-size:11px;color:var(--txt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Últimas sesiones</div>
+        <div id="focus-history"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEATMAP (integrado en stats) -->
+
+</div><!-- /#app -->
+
+<!-- BOTTOM NAV -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" data-page="home"     onclick="navTo('home')"    ><span class="ico">🏠</span>Inicio</button>
+  <button class="nav-btn"        data-page="workouts" onclick="navTo('workouts')"><span class="ico">🏋️</span>Entreno</button>
+  <button class="nav-btn"        data-page="schedule" onclick="navTo('schedule')"><span class="ico">🕐</span>Horario</button>
+  <button class="nav-btn"        data-page="grades"   onclick="navTo('grades')"  ><span class="ico">📚</span>Notas</button>
+  <button class="nav-btn"        data-page="calendar" onclick="navTo('calendar')"><span class="ico">📅</span>Cal.</button>
+  <button class="nav-btn"        data-page="notes"    onclick="navTo('notes')"   ><span class="ico">📝</span>Notas</button>
+  <button class="nav-btn"        data-page="habits"   onclick="navTo('habits')"  ><span class="ico">✅</span>Hábitos</button>
+  <button class="nav-btn"        data-page="budget"   onclick="navTo('budget')"  ><span class="ico">💰</span>Dinero</button>
+  <button class="nav-btn"        data-page="settings" onclick="navTo('settings')"><span class="ico">⚙️</span>Ajustes</button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- MODALES -->
+
+<!-- Nueva rutina -->
+<div id="modal-new-routine" class="modal-bg" onclick="bgClose(event,'modal-new-routine')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva Rutina</div>
+    <div class="fg"><span class="lbl">Nombre</span><input type="text" id="new-r-name" placeholder="Ej: Pecho y Tríceps"></div>
+    <div class="fg"><span class="lbl">Nota (opcional)</span><textarea id="new-r-note" placeholder="Descripción breve..."></textarea></div>
+    <button class="btn btn-main btn-full" onclick="saveNewRoutine()">Crear Rutina</button>
+  </div>
+</div>
+
+<!-- Detalle rutina -->
+<div id="modal-routine" class="modal-bg" onclick="bgClose(event,'modal-routine')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="modal-title" id="rd-title" style="margin-bottom:0">Rutina</div>
+      <button class="btn btn-red btn-sm" onclick="deleteRoutine()">Eliminar</button>
+    </div>
+    <div id="rd-ex"></div>
+    <div class="modal-hr"></div>
+    <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;margin-bottom:10px">Añadir ejercicio</div>
+    <div class="fg ac-wrap">
+      <span class="lbl">Ejercicio</span>
+      <input type="text" id="ex-name" placeholder="Ej: Press banca" autocomplete="off" oninput="showAC()">
+      <div class="ac-drop" id="ac-drop"></div>
+    </div>
+    <div class="g3">
+      <div class="fg"><span class="lbl">Series</span><input type="number" id="ex-sets" placeholder="4"></div>
+      <div class="fg"><span class="lbl">Reps</span><input type="number" id="ex-reps" placeholder="10"></div>
+      <div class="fg"><span class="lbl">Peso kg</span><input type="number" id="ex-weight" placeholder="60"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><span class="lbl">Descanso (s)</span><input type="number" id="ex-rest" placeholder="90"></div>
+      <div class="fg"><span class="lbl">Nota</span><input type="text" id="ex-note" placeholder="Opcional"></div>
+    </div>
+    <button class="btn btn-main btn-full" onclick="addEx()">Añadir ejercicio</button>
+    <div class="modal-hr"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-main" style="flex:1;font-size:15px" onclick="startWorkout(S.routineId)">▶ Iniciar entrenamiento</button>
+      <button class="btn btn-soft btn-sm" onclick="openRPE(S.routineId)">💪 RPE</button>
+    </div>
+  </div>
+</div>
+
+<!-- Historial ejercicio -->
+<div id="modal-history" class="modal-bg" onclick="bgClose(event,'modal-history')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="hist-title">Historial</div>
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<!-- Bloque horario (añadir/editar) -->
+<div id="modal-block" class="modal-bg" onclick="bgClose(event,'modal-block')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="blk-modal-title">Nuevo bloque</div>
+    <input type="hidden" id="blk-edit-id">
+    <div class="fg"><span class="lbl">Actividad</span><input type="text" id="blk-name" placeholder="Ej: Instituto, Gym, Estudio..."></div>
+    <div class="g2">
+      <div class="fg"><span class="lbl">Hora inicio</span><input type="time" id="blk-start" value="08:00"></div>
+      <div class="fg"><span class="lbl">Hora fin</span><input type="time" id="blk-end" value="09:00"></div>
+    </div>
+    <div class="fg"><span class="lbl">Color</span><div class="c-row" id="blk-colors"></div></div>
+    <button class="btn btn-main btn-full" onclick="saveBlock()">Guardar bloque</button>
+    <div class="modal-hr"></div>
+    <div style="font-size:13px;color:var(--txt3);margin-bottom:8px">Copiar día completo:</div>
+    <div class="g2">
+      <div class="fg"><span class="lbl">Origen</span><select id="copy-from"></select></div>
+      <div class="fg"><span class="lbl">Destino</span><select id="copy-to"></select></div>
+    </div>
+    <button class="btn btn-soft btn-full btn-sm" onclick="copyDay()">Copiar horario</button>
+  </div>
+</div>
+
+<!-- Nueva asignatura -->
+<div id="modal-subject" class="modal-bg" onclick="bgClose(event,'modal-subject')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nueva Asignatura</div>
+    <div class="fg"><span class="lbl">Nombre</span><input type="text" id="new-subj-name" placeholder="Ej: Matemáticas"></div>
+    <button class="btn btn-main btn-full" onclick="saveSubject()">Crear asignatura</button>
+  </div>
+</div>
+
+<!-- Añadir nota académica -->
+<div id="modal-grade" class="modal-bg" onclick="bgClose(event,'modal-grade')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Añadir nota</div>
+    <div class="fg"><span class="lbl">Descripción</span><input type="text" id="grade-name" placeholder="Ej: Examen 1, Trabajo..."></div>
+    <div class="g2">
+      <div class="fg"><span class="lbl">Nota (0-10)</span><input type="number" id="grade-score" min="0" max="10" step="0.1" placeholder="7.5"></div>
+      <div class="fg"><span class="lbl">Peso (%)</span><input type="number" id="grade-weight" placeholder="100"></div>
+    </div>
+    <div class="fg"><span class="lbl">Fecha del examen (opcional — se añade al calendario)</span><input type="date" id="grade-exam-date"></div>
+    <button class="btn btn-main btn-full" onclick="saveGradeWithExam()">Guardar nota</button>
+  </div>
+</div>
+
+<!-- Añadir evento -->
+<div id="modal-event" class="modal-bg" onclick="bgClose(event,'modal-event')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo evento</div>
+    <div class="fg"><span class="lbl">Nombre</span><input type="text" id="ev-name-in" placeholder="Ej: Examen Mates, Entreno..."></div>
+    <div class="g2">
+      <div class="fg"><span class="lbl">Fecha</span><input type="date" id="ev-date-in"></div>
+      <div class="fg"><span class="lbl">Hora (opcional)</span><input type="time" id="ev-time-in"></div>
+    </div>
+    <div class="fg">
+      <span class="lbl">Tipo / Color</span>
+      <select id="ev-color-in">
+        <option value="#6ee7b7">🟢 General</option>
+        <option value="#818cf8">🟣 Examen</option>
+        <option value="#f472b6">🩷 Tarea</option>
+        <option value="#fb923c">🟠 Entreno</option>
+        <option value="#7dd3fc">🔵 Comida</option>
+      </select>
+    </div>
+    <button class="btn btn-main btn-full" onclick="saveEvent()">Guardar evento</button>
+  </div>
+</div>
+
+<!-- Nueva nota -->
+<div id="modal-note" class="modal-bg" onclick="bgClose(event,'modal-note')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="note-modal-t">Nueva nota</div>
+    <div class="nc-picker" id="nc-picker"></div>
+    <div class="fg"><span class="lbl">Título (opcional)</span><input type="text" id="note-title-in" placeholder="Título"></div>
+    <div class="fg"><span class="lbl">Contenido</span><textarea id="note-body-in" placeholder="Escribe aquí..." style="min-height:90px"></textarea></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <input type="checkbox" id="note-pinned" style="width:auto;margin:0;cursor:pointer">
+      <label for="note-pinned" style="margin:0;color:var(--txt2);font-size:13px;cursor:pointer">📌 Fijar nota</label>
+    </div>
+    <input type="hidden" id="note-edit-id">
+    <button class="btn btn-main btn-full" onclick="saveNote()">Guardar nota</button>
+  </div>
+</div>
+
+<!-- Nuevo perfil -->
+<div id="modal-profile-new" class="modal-bg" onclick="bgClose(event,'modal-profile-new')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo perfil</div>
+    <div class="fg"><span class="lbl">Nombre</span><input type="text" id="new-profile-name" placeholder="Nombre del perfil"></div>
+    <button class="btn btn-main btn-full" onclick="createProfile()">Crear perfil</button>
+  </div>
+</div>
+
+<!-- Añadir outfit -->
+<div id="modal-outfit" class="modal-bg" onclick="bgClose(event,'modal-outfit')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📷 Añadir outfit</div>
+    <div class="fg">
+      <span class="lbl">Foto del outfit</span>
+      <label class="outfit-upload-btn">📁 Seleccionar foto<input type="file" accept="image/*" style="display:none" onchange="previewOutfit(event)"></label>
+      <img id="outfit-preview" style="display:none;width:100%;border-radius:var(--r);margin-top:8px;max-height:220px;object-fit:cover">
+    </div>
+    <div class="fg"><span class="lbl">Fecha</span><input type="date" id="outfit-date"></div>
+    <div class="fg"><span class="lbl">Descripción (opcional)</span><input type="text" id="outfit-desc" placeholder="Ej: Casual viernes..."></div>
+    <button class="btn btn-main btn-full" onclick="saveOutfit()">Guardar outfit</button>
+  </div>
+</div>
+
+<!-- Ver outfit -->
+<div id="modal-outfit-view" class="modal-bg" onclick="bgClose(event,'modal-outfit-view')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div><div class="modal-title" style="margin-bottom:2px">👔 Outfit</div><div style="font-size:13px;color:var(--txt3)" id="view-outfit-date"></div></div>
+      <button class="btn btn-red btn-sm" onclick="delOutfit(S.viewOutfitId);closeModal('modal-outfit-view')">Eliminar</button>
+    </div>
+    <img id="view-outfit-img" style="width:100%;border-radius:var(--r2);max-height:360px;object-fit:cover;margin-bottom:10px">
+    <div id="view-outfit-desc" style="font-size:14px;color:var(--txt2)"></div>
+  </div>
+</div>
+
+<!-- Recap semanal -->
+<div id="modal-recap" class="modal-bg" onclick="bgClose(event,'modal-recap')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div id="recap-content"></div>
+  </div>
+</div>
+
+<!-- Modal nuevo hábito -->
+<div id="modal-habit" class="modal-bg" onclick="bgClose(event,'modal-habit')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo hábito</div>
+    <div class="fg"><span class="lbl">Nombre del hábito</span><input type="text" id="habit-name-in" placeholder="Ej: Beber agua, Leer 20 min..."></div>
+    <button class="btn btn-main btn-full" onclick="saveHabit()">Crear hábito</button>
+  </div>
+</div>
+
+<!-- Modal nuevo gasto -->
+<div id="modal-expense" class="modal-bg" onclick="bgClose(event,'modal-expense')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuevo gasto</div>
+    <div class="fg"><span class="lbl">Descripción</span><input type="text" id="exp-name-in" placeholder="Ej: Supermercado, Gasolina..."></div>
+    <div class="g2">
+      <div class="fg"><span class="lbl">Cantidad (€)</span><input type="number" id="exp-amount-in" placeholder="0.00" step="0.01"></div>
+      <div class="fg"><span class="lbl">Fecha</span><input type="date" id="exp-date-in"></div>
+    </div>
+    <div class="fg"><span class="lbl">Categoría</span><select id="exp-cat-in"></select></div>
+    <button class="btn btn-main btn-full" onclick="saveExpense()">Añadir gasto</button>
+  </div>
+</div>
+
+<!-- Modal frase personalizable -->
+<div id="modal-frase" class="modal-bg" onclick="bgClose(event,'modal-frase')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Tu frase</div>
+    <div class="fg"><span class="lbl">Escribe tu frase o motivación</span><textarea id="frase-input" placeholder="Ej: El esfuerzo de hoy es el éxito de mañana..." style="min-height:80px"></textarea></div>
+    <button class="btn btn-main btn-full" onclick="saveFrase()">Guardar frase</button>
+  </div>
+</div>
+
+<!-- Modal estadísticas -->
+<div id="modal-stats" class="modal-bg" onclick="bgClose(event,'modal-stats')">
+  <div class="modal-box"><div class="modal-handle"></div><div id="modal-stats-content"></div></div>
+</div>
+
+<!-- Modal registrar peso -->
+<div id="modal-weight" class="modal-bg" onclick="bgClose(event,'modal-weight')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚖️ Registrar peso</div>
+    <div class="fg"><span class="lbl">Peso (kg)</span><input type="number" id="weight-val-in" step="0.1" placeholder="Ej: 72.5"></div>
+    <div class="fg"><span class="lbl">Fecha</span><input type="date" id="weight-date-in"></div>
+    <div class="fg"><span class="lbl">Nota (opcional)</span><input type="text" id="weight-note-in" placeholder="Ej: después de entrenar"></div>
+    <button class="btn btn-main btn-full" onclick="saveWeight()">Guardar</button>
+  </div>
+</div>
+
+<!-- Modal nueva tarea -->
+<div id="modal-task" class="modal-bg" onclick="bgClose(event,'modal-task')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📋 Nueva tarea</div>
+    <div class="fg"><span class="lbl">Tarea</span><input type="text" id="task-name-in" placeholder="¿Qué tienes que hacer?"></div>
+    <div class="fg"><span class="lbl">Prioridad</span>
+      <select id="task-prio-in">
+        <option value="alta">🔴 Alta — urgente</option>
+        <option value="media" selected>🟡 Media — normal</option>
+        <option value="baja">🟢 Baja — cuando pueda</option>
+      </select>
+    </div>
+    <div class="fg"><span class="lbl">Fecha límite (opcional)</span><input type="date" id="task-date-in"></div>
+    <div class="fg"><span class="lbl">Categoría (opcional)</span><input type="text" id="task-cat-in" placeholder="Estudio, trabajo, personal..."></div>
+    <button class="btn btn-main btn-full" onclick="saveTask()">Añadir tarea</button>
+  </div>
+</div>
+
+<!-- Modal editar hábito -->
+<div id="modal-edit-habit" class="modal-bg" onclick="bgClose(event,'modal-edit-habit')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✏️ Editar hábito</div>
+    <div class="fg"><span class="lbl">Nombre</span><input type="text" id="edit-habit-name" placeholder="Nombre del hábito"></div>
+    <div class="fg"><span class="lbl">Llevo este hábito desde...</span><input type="date" id="edit-habit-start"></div>
+    <div style="font-size:12px;color:var(--txt3);margin-bottom:12px">Si llevas este hábito desde antes de usar la app, pon la fecha real de inicio</div>
+    <button class="btn btn-main btn-full" onclick="saveEditHabit()">Guardar</button>
+  </div>
+</div>
+
+<!-- Modal nueva cápsula -->
+<div id="modal-capsule" class="modal-bg" onclick="bgClose(event,'modal-capsule')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔒 Nueva cápsula del tiempo</div>
+    <div class="fg"><span class="lbl">Título (opcional)</span><input type="text" id="cap-title-in" placeholder="Ej: Para mi yo del futuro..."></div>
+    <div class="fg"><span class="lbl">Tu mensaje</span><textarea id="cap-body-in" placeholder="Escribe lo que quieras recordar en el futuro..." style="min-height:100px"></textarea></div>
+    <div class="fg"><span class="lbl">Fecha de apertura</span><input type="date" id="cap-date-in"></div>
+    <button class="btn btn-main btn-full" onclick="saveCapsule()">🔒 Sellar cápsula</button>
+  </div>
+</div>
+
+<!-- Modal ver cápsula abierta -->
+<div id="modal-capsule-view" class="modal-bg" onclick="bgClose(event,'modal-capsule-view')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:44px;margin-bottom:8px">💌</div>
+      <div class="modal-title" id="cap-view-title" style="margin-bottom:4px">Cápsula del tiempo</div>
+      <div style="font-size:12px;color:var(--txt3)" id="cap-view-date"></div>
+    </div>
+    <div style="background:var(--s2);border-radius:var(--r2);padding:16px;font-size:15px;line-height:1.6;color:var(--txt)" id="cap-view-body"></div>
+  </div>
+</div>
+
+<!-- Modal RPE -->
+<div id="modal-rpe" class="modal-bg" onclick="bgClose(event,'modal-rpe')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💪 Esfuerzo percibido (RPE)</div>
+    <div style="text-align:center;margin:16px 0">
+      <div id="rpe-num" style="font-family:'Syne',sans-serif;font-size:56px;font-weight:800">7</div>
+      <div id="rpe-label" style="font-size:15px;font-weight:700;margin-top:4px">Muy duro</div>
+    </div>
+    <input type="range" id="rpe-slider" min="1" max="10" value="7" style="width:100%;margin-bottom:8px;accent-color:var(--acc)" oninput="updateRPELabel()">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3);margin-bottom:16px"><span>1 · Fácil</span><span>10 · Máximo</span></div>
+    <div style="font-size:12px;color:var(--txt3);text-align:center;margin-bottom:14px">A mayor esfuerzo, más XP ganas 🎮</div>
+    <button class="btn btn-main btn-full" onclick="saveRPE()">Guardar y ganar XP</button>
+  </div>
+</div>
+
+<!-- Modal objetivo asignatura -->
+<div id="modal-target" class="modal-bg" onclick="bgClose(event,'modal-target')">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎯 Nota objetivo</div>
+    <div style="font-size:14px;color:var(--txt3);margin-bottom:12px" id="target-subj-name"></div>
+    <div class="fg"><span class="lbl">Nota objetivo (0-10)</span><input type="number" id="target-score-in" min="0" max="10" step="0.1" placeholder="Ej: 8.5"></div>
+    <button class="btn btn-main btn-full" onclick="saveTarget()">Guardar objetivo</button>
+  </div>
+</div>
+
+<script src="REVN.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
